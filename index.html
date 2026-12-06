@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#204634">
+<title>Hakuba</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="meals.js"></script>
+<script defer src="ingredients.js"></script>
+<script defer src="produce.js"></script>
+<script defer src="meat.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="mastInner"><div class="brand"><span class="mark" aria-hidden="true"><i></i></span>Hakuba</div><span class="store">The Big Hakuba</span><button id="pick" class="choose mobileOnly" type="button">Choose meal <span aria-hidden="true">⌄</span></button></div></header>
+<div class="layout">
+<aside id="desktopMenu" aria-label="Meal catalogue"><section id="catalogue">
+<div class="catalogueTitle"><h2>Meals</h2><span id="numMeals"></span><button type="button" class="close mobileOnly" id="closePicker" aria-label="Close meal picker">×</button></div>
+<div class="filters"><label class="search"><span class="glass" aria-hidden="true"></span><input type="search" id="search" aria-label="Search meals or ingredients" placeholder="Search meals or ingredients"></label>
+<label class="selectWrap"><span class="sr">Meal category</span><select id="category"><option value="">All meals</option></select></label></div>
+<div class="catalogueList" id="mealList"></div></section></aside>
+<main id="main">
+<div class="mealHead">
+<div class="mealGroup" id="mealGroup"></div><h1 id="mealName">Shopping list</h1><div class="mealMeta" id="mealMeta"></div></div>
+<div class="shoppingBar"><div><h2>Shopping list</h2><div id="progress" aria-live="polite"></div></div><div class="servings"><span>Servings</span><div class="stepper"><button id="minus" aria-label="Fewer servings">−</button><output id="portions" aria-label="Servings"></output><button id="plus" aria-label="More servings">+</button></div></div></div>
+<div id="aisles"></div>
+<div class="listFooter"><button type="button" class="quiet" id="reset" hidden>Uncheck all</button></div>
+<noscript>Enable JavaScript to choose a meal and see its shopping list.</noscript>
+</main></div>
+<dialog id="picker" aria-label="Choose a meal"></dialog>
+<dialog id="detail" aria-labelledby="detailName"><div class="detailHead"><span>Shelf guide</span><button class="close" id="closeDetail" aria-label="Close shelf guide" autofocus>×</button></div><div id="detailBody"></div></dialog>
+</body></html>
