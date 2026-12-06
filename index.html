@@ -11,6 +11,7 @@
 <script defer src="ingredients.js"></script>
 <script defer src="produce.js"></script>
 <script defer src="meat.js"></script>
+<script defer src="recipes.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -18,15 +19,28 @@
 <div class="layout">
 <aside id="desktopMenu" aria-label="Meal catalogue"><section id="catalogue">
 <div class="catalogueTitle"><h2>Meals</h2><span id="numMeals"></span><button type="button" class="close mobileOnly" id="closePicker" aria-label="Close meal picker">×</button></div>
-<div class="filters"><label class="search"><span class="glass" aria-hidden="true"></span><input type="search" id="search" aria-label="Search meals or ingredients" placeholder="Search meals or ingredients"></label>
-<label class="selectWrap"><span class="sr">Meal category</span><select id="category"><option value="">All meals</option></select></label></div>
+<div class="filters"><label class="search"><span class="glass" aria-hidden="true"></span><input type="search" id="search" aria-label="Search meals or ingredients" placeholder="Search meals or ingredients"></label></div>
 <div class="catalogueList" id="mealList"></div></section></aside>
 <main id="main">
 <div class="mealHead">
-<div class="mealGroup" id="mealGroup"></div><h1 id="mealName">Shopping list</h1><div class="mealMeta" id="mealMeta"></div></div>
+<div class="mealGroup" id="mealGroup"></div><h1 id="mealName">Shopping list</h1><div class="mealMeta" id="mealMeta"></div>
+<div class="mealActions">
+  <button type="button" id="recipeToggle" aria-controls="recipeSteps" aria-expanded="false">Quick recipe</button>
+  <a href="#reminders">Reminders <span aria-hidden="true">↓</span></a>
+</div>
+<ol id="recipeSteps" hidden></ol>
+</div>
 <div class="shoppingBar"><div><h2>Shopping list</h2><div id="progress" aria-live="polite"></div></div><div class="servings"><span>Servings</span><div class="stepper"><button id="minus" aria-label="Fewer servings">−</button><output id="portions" aria-label="Servings"></output><button id="plus" aria-label="More servings">+</button></div></div></div>
 <div id="aisles"></div>
-<div class="listFooter"><button type="button" class="quiet" id="reset" hidden>Uncheck all</button></div>
+<div class="listFooter"><button type="button" class="quiet" id="reset" hidden>Uncheck ingredients</button></div>
+<section id="reminders" aria-labelledby="reminderTitle" tabindex="-1">
+  <h2 id="reminderTitle">Reminders</h2>
+  <label><input type="checkbox" value="detergent"><span>Laundry detergent<small lang="ja">洗濯用洗剤</small></span></label>
+  <label><input type="checkbox" value="beer"><span>Beer <em>Asahi Super Dry</em><small lang="ja">アサヒスーパードライ</small></span></label>
+  <label><input type="checkbox" value="fruit"><span>Fruit <em>Apples, bananas or mandarins</em><small lang="ja">りんご・バナナ・みかん</small></span></label>
+  <label><input type="checkbox" value="bars"><span>Protein bars for skiing<small lang="ja">プロテインバー</small></span></label>
+  <label><input type="checkbox" value="bags"><span>Bin bags<small lang="ja">ごみ袋</small></span></label>
+</section>
 <noscript>Enable JavaScript to choose a meal and see its shopping list.</noscript>
 </main></div>
 <dialog id="picker" aria-label="Choose a meal"></dialog>

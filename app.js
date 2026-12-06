@@ -114,6 +114,7 @@
     servingCount=chooseServings();$("portions").value=servingCount;
     $("minus").disabled=servingCount===1;$("plus").disabled=servingCount===8;
     $("mealName").textContent=meal.name;$("mealGroup").textContent=groups[meal.group] || meal.group;
+    $("recipeSteps").replaceChildren(...window.RECIPES[meal.id].map(step => el("li", "", step)));
     const time=meal.minutes+" min"+(["Rice","Curry"].includes(meal.group)?" with cooked rice":"");
     const fmt=new Intl.NumberFormat("en-US");
     $("mealMeta").replaceChildren(...[time,meal.protein+" g protein","¥"+fmt.format(meal.price[0])+"–"+fmt.format(meal.price[1])+" / serving"].map(t=>el("span","",t)));
@@ -142,25 +143,39 @@
   }
   const norm = text => String(text).toLowerCase().normalize("NFKC");
   function renderMenu(){
-    const term=norm($("search").value.trim()),category=$("category").value;
-    const matches=sorted.filter(m=>(!category||category===m.group) && (!term || norm([m.id,m.name,groups[m.group],...m.items.flatMap(([id])=>[ingredients[id].name,ingredients[id].jp])].join(" ")).includes(term)));
+    const term=norm($("search").value.trim());
+    const matches=sorted.filter(m=>norm([m.id,m.name,groups[m.group],...m.items.flatMap(([id])=>[ingredients[id].name,ingredients[id].jp])].join(" ")).includes(term));
     $("numMeals").textContent=matches.length;$("mealList").replaceChildren();
     if (!matches.length){$("mealList").append(el("p","empty","No matching meals. Try another ingredient."));return;}
     for(const m of matches){
       const b=el("button","mealOption");b.type="button";b.dataset.meal=m.id;if(m.id===meal.id)b.setAttribute("aria-current","true");
       b.append(el("span","",m.name),el("span","time",m.minutes+" min"));b.addEventListener("click",()=>{
-        meal=m;save();try{const url=new URL(location.href);url.searchParams.set("meal",m.id);history.replaceState(null,"",url)}catch{}
+        meal=m;save();try{const url=new URL(location.href);url.hash="";url.searchParams.set("meal",m.id);history.replaceState(null,"",url)}catch{}
         renderShopping();document.querySelectorAll(".mealOption[aria-current]").forEach(t=>t.removeAttribute("aria-current"));b.setAttribute("aria-current","true");
         if($("picker").open)$("picker").close();window.scrollTo(0,0);
       });$("mealList").append(b);
     }
   }
   function locateMenu(){if(!media.matches && $("picker").open)$("picker").close();(media.matches?$("picker"):$("desktopMenu")).append($("catalogue"));}
-  for(const [id,label] of Object.entries(groups))$("category").add(new Option(label,id));
+  $("recipeToggle").addEventListener("click", () => {
+    const list = $("recipeSteps");
+    list.hidden = !list.hidden;
+    $("recipeToggle").setAttribute("aria-expanded", String(!list.hidden));
+  });
+  for (const box of $("reminders").querySelectorAll("input")) {
+    const key = "hakuba-reminder-" + box.value;
+    try { box.checked = localStorage.getItem(key) === "1"; } catch {}
+    box.addEventListener("change", () => {
+      try {
+        if (box.checked) localStorage.setItem(key, "1");
+        else localStorage.removeItem(key);
+      } catch {}
+    });
+  }
   $("pick").addEventListener("click",()=>{$("picker").showModal();$("closePicker").focus({preventScroll:true});});
   $("closePicker").addEventListener("click",()=>$("picker").close());$("closeDetail").addEventListener("click",()=>$("detail").close());
   for(const id of ["detail","picker"])$(id).addEventListener("click",e=>{if(e.target!==$(id))return;const b=$(id).getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$(id).close();});
-  $("category").addEventListener("change",()=>{renderMenu();$("mealList").scrollTop=0;});$("search").addEventListener("input",()=>{renderMenu();$("mealList").scrollTop=0;});
+  $("search").addEventListener("input",()=>{renderMenu();$("mealList").scrollTop=0;});
   for (const [id,delta] of [["minus",-1],["plus",1]]) $(id).addEventListener("click",()=>{portions[meal.id]=Math.max(1,Math.min(8,servingCount+delta));save();renderShopping();});
   $("reset").addEventListener("click",()=>{done[listKey()]=[];save();renderShopping();});
   if(media.addEventListener) media.addEventListener("change",locateMenu);else media.addListener(locateMenu);
