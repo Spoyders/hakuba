@@ -142,18 +142,61 @@
     renderStatus();
   }
   const norm = text => String(text).toLowerCase().normalize("NFKC");
-  function renderMenu(){
-    const term=norm($("search").value.trim());
-    const matches=sorted.filter(m=>norm([m.id,m.name,groups[m.group],...m.items.flatMap(([id])=>[ingredients[id].name,ingredients[id].jp])].join(" ")).includes(term));
-    $("numMeals").textContent=matches.length;$("mealList").replaceChildren();
-    if (!matches.length){$("mealList").append(el("p","empty","No matching meals. Try another ingredient."));return;}
-    for(const m of matches){
-      const b=el("button","mealOption");b.type="button";b.dataset.meal=m.id;if(m.id===meal.id)b.setAttribute("aria-current","true");
-      b.append(el("span","",m.name),el("span","time",m.minutes+" min"));b.addEventListener("click",()=>{
-        meal=m;save();try{const url=new URL(location.href);url.hash="";url.searchParams.set("meal",m.id);history.replaceState(null,"",url)}catch{}
-        renderShopping();document.querySelectorAll(".mealOption[aria-current]").forEach(t=>t.removeAttribute("aria-current"));b.setAttribute("aria-current","true");
-        if($("picker").open)$("picker").close();window.scrollTo(0,0);
-      });$("mealList").append(b);
+  let expandedGroup = media.matches ? null : meal.group;
+
+  function mealOption(item) {
+    const button = el("button", "mealOption");
+    button.type = "button";
+    button.dataset.meal = item.id;
+    if (item.id === meal.id) button.setAttribute("aria-current", "true");
+    button.append(el("span", "", item.name), el("span", "time", item.minutes + " min"));
+    button.addEventListener("click", () => {
+      meal = item;
+      save();
+      const url = new URL(location.href);
+      url.hash = "";
+      url.searchParams.set("meal", item.id);
+      try { history.replaceState(null, "", url); } catch {}
+      renderShopping();
+      $("mealList").querySelector("[aria-current]")?.removeAttribute("aria-current");
+      button.setAttribute("aria-current", "true");
+      if ($("picker").open) $("picker").close();
+      window.scrollTo(0, 0);
+    });
+    return button;
+  }
+
+  function renderMenu() {
+    const term = norm($("search").value.trim());
+    const matches = sorted.filter(m => !term || norm([m.id, m.name, groups[m.group],
+      ...m.items.flatMap(([id]) => [ingredients[id].name, ingredients[id].jp])
+    ].join(" ")).includes(term));
+    const list = $("mealList");
+    list.replaceChildren();
+    $("numMeals").textContent = matches.length;
+    if (!matches.length) {
+      list.append(el("p", "empty", "No matching meals. Try another ingredient."));
+      return;
+    }
+    for (const [group, label] of Object.entries(groups)) {
+      const options = matches.filter(m => m.group === group);
+      if (!options.length) continue;
+      const section = el("details", "mealCategory");
+      section.open = Boolean(term) || group === expandedGroup;
+      if (!term) {
+        section.name = "meal-category";
+        section.addEventListener("toggle", () => {
+          if (!section.isConnected) return;
+          if (section.open) expandedGroup = group;
+          else if (expandedGroup === group) expandedGroup = null;
+        });
+      }
+      const summary = el("summary");
+      const count = el("span", "categoryCount", options.length);
+      count.setAttribute("aria-hidden", "true");
+      summary.append(el("span", "", label), count);
+      section.append(summary, ...options.map(mealOption));
+      list.append(section);
     }
   }
   function locateMenu(){if(!media.matches && $("picker").open)$("picker").close();(media.matches?$("picker"):$("desktopMenu")).append($("catalogue"));}
@@ -172,7 +215,14 @@
       } catch {}
     });
   }
-  $("pick").addEventListener("click",()=>{$("picker").showModal();$("closePicker").focus({preventScroll:true});});
+  $("pick").addEventListener("click", () => {
+    $("search").value = "";
+    expandedGroup = null;
+    renderMenu();
+    $("picker").showModal();
+    $("mealList").scrollTop = 0;
+    $("closePicker").focus({preventScroll:true});
+  });
   $("closePicker").addEventListener("click",()=>$("picker").close());$("closeDetail").addEventListener("click",()=>$("detail").close());
   for(const id of ["detail","picker"])$(id).addEventListener("click",e=>{if(e.target!==$(id))return;const b=$(id).getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$(id).close();});
   $("search").addEventListener("input",()=>{renderMenu();$("mealList").scrollTop=0;});
